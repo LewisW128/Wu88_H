@@ -124,7 +124,8 @@ export default function GameCard({ video, image, mainText, subText, onMouseEnter
         height: `calc(${BASE_HEIGHT}px * var(--card-grow))`,
       }}
       onMouseEnter={() => {
-        videoRef.current?.play();
+        // Leaving before the clip has loaded cancels play(); that is fine.
+        videoRef.current?.play().catch(() => {});
         setHovered(true);
         onMouseEnter?.();
       }}
@@ -148,7 +149,9 @@ export default function GameCard({ video, image, mainText, subText, onMouseEnter
             this clipped layer or the clip would cut the button off too. */}
         <div className="absolute inset-0" style={{ clipPath: cardClipPath(width) }}>
           {video ? (
-            <video ref={videoRef} src={video} loop muted playsInline className="pointer-events-none absolute inset-0 size-full object-cover" />
+            // Shows its first frame as a still; the clip itself is only fetched on
+            // first hover, so seven videos don't compete with the page loading.
+            <video ref={videoRef} src={video} poster={video.replace(/\.mp4$/, "-poster.webp")} preload="none" loop muted playsInline className="pointer-events-none absolute inset-0 size-full object-cover" />
           ) : (
             <img alt="" src={image} className="pointer-events-none absolute inset-0 size-full object-cover" />
           )}

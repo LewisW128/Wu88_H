@@ -57,8 +57,17 @@ export function Provider({ children }: { children: React.ReactNode }) {
 // home-energy slide's static image is already decoded and the default
 // slide's sprite animation never restarts/pops when either fades back in
 // -- only `opacity` toggles between them.
+//
+// Only the visible slide actually plays (plus the outgoing one while it's
+// still fading), so the browser never animates a picture nobody can see.
 export function Background() {
   const { active } = useCarousel();
+  const [settled, setSettled] = useState(active);
+  useEffect(() => {
+    const id = setTimeout(() => setSettled(active), FADE_MS);
+    return () => clearTimeout(id);
+  }, [active]);
+  const playing = (slide: number) => active === slide || settled === slide;
   return (
     // `relative` + explicit size: both slides below are `absolute inset-0`
     // for the crossfade, so without a sized box of its own here, this
@@ -67,10 +76,10 @@ export function Background() {
     // slides with it. Matches ContainerBg's own fixed 1728x1078 native size.
     <div className="relative h-[1078px] w-[1728px]">
       <div className="absolute inset-0 transition-opacity ease-in-out" style={{ opacity: active === 0 ? 1 : 0, transitionDuration: `${FADE_MS}ms` }}>
-        <ContainerBg variant="home" />
+        <ContainerBg variant="home" active={playing(0)} />
       </div>
       <div className="absolute inset-0 transition-opacity ease-in-out" style={{ opacity: active === 1 ? 1 : 0, transitionDuration: `${FADE_MS}ms` }}>
-        <ContainerBg variant="home-energy" />
+        <ContainerBg variant="home-energy" active={playing(1)} />
       </div>
     </div>
   );

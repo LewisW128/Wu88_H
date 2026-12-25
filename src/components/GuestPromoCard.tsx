@@ -35,7 +35,7 @@ export default function GuestPromoCard() {
     >
       <img
         alt=""
-        src={withBasePath("/assets/profile/guest-promo-character.png")}
+        src={withBasePath("/assets/profile/guest-promo-character.webp")}
         className="pointer-events-none absolute bottom-[-30px] left-1/2 h-[279px] w-[611px] max-w-none -translate-x-1/2 object-contain"
       />
 

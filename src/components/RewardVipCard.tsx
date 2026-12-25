@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { withBasePath } from "../lib/asset";
+import GemVideo from "./GemVideo";
 import RechargeModal from "./RechargeModal";
 
 export type RewardVipCardProps = {
@@ -9,7 +10,8 @@ export type RewardVipCardProps = {
   currentExp: number;
   maxExp: number;
   continuousDeposit: string;
-  crystalImage: string;
+  /** Which gem to show, see GemVideo. */
+  crystalGem: string;
   // The card's size: Figma's own 464x282 (Reward Center) by default, or
   // e.g. `h-[236px] flex-1` where a page lays it out beside another card at
   // that card's own height and lets it fill the leftover width (/profile).
@@ -22,7 +24,7 @@ export type RewardVipCardProps = {
 // The rotating gem this card shows for the member's own bracket (Lv.1-13,
 // which covers the demo member's Lv.8) -- shared by every page that shows
 // this card so they all use the same asset.
-export const VIP_CARD_CRYSTAL_IMAGE = "/assets/rewards/gem-lv-01-13-rotate.webp";
+export const VIP_CARD_GEM = "01-13";
 
 // Figma's own card height (282px): the gem + dot grid art is drawn to fit
 // this. A shorter card (/profile lays it out at 236px beside ProfileCard)
@@ -70,7 +72,7 @@ function DotGrid() {
 // exactly -- both are the same mock member. Sized as a fixed 464x282 (this
 // page's own Figma slot), not the shared VipCard's `flex-1` -- there's no
 // sibling card it needs to split a row with here.
-export default function RewardVipCard({ level, currentExp, maxExp, continuousDeposit, crystalImage, className = "h-[282px] w-[464px]", borderColor = "#a2a2a2" }: RewardVipCardProps) {
+export default function RewardVipCard({ level, currentExp, maxExp, continuousDeposit, crystalGem, className = "h-[282px] w-[464px]", borderColor = "#a2a2a2" }: RewardVipCardProps) {
   const progress = Math.min(100, Math.max(0, (currentExp / maxExp) * 100));
   const { ref, height } = useElementHeight(ART_DESIGN_HEIGHT);
   const artScale = Math.min(1, height / ART_DESIGN_HEIGHT);
@@ -117,11 +119,7 @@ export default function RewardVipCard({ level, currentExp, maxExp, continuousDep
               object-contain`) instead: the whole gem shown undistorted at
               the same 230px size the user's own screenshot circled as the
               right scale, rather than an arbitrary crop of it. */}
-          <img
-            alt=""
-            src={withBasePath(crystalImage)}
-            className="absolute left-1/2 top-1/2 w-[230px] max-w-none -translate-x-1/2 -translate-y-1/2 object-contain"
-          />
+          <GemVideo gem={crystalGem} size="sm" className="absolute left-1/2 top-1/2 size-[230px] -translate-x-1/2 -translate-y-1/2" />
         </div>
 
         <DotGrid />

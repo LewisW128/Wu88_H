@@ -21,7 +21,7 @@ import StickyUtilityBar from "./StickyUtilityBar";
 import TalkingBar from "./TalkingBar";
 import TopBar from "./TopBar";
 import TopUp from "./TopUp";
-import RewardVipCard, { VIP_CARD_CRYSTAL_IMAGE } from "./RewardVipCard";
+import RewardVipCard, { VIP_CARD_GEM } from "./RewardVipCard";
 import { ALL_GAMES } from "../lib/games";
 import {
   MEMBER_BALANCE_TEXT,
@@ -44,13 +44,13 @@ const promotions: (PromotionCardProps & { key: string })[] = [
   {
     key: "usdt",
     size: "Large",
-    image: "/assets/promotions/large-usdt.png",
+    image: "/assets/promotions/large-usdt.webp",
     lines: ["新會員首儲『贈』", "200,000"],
     countdown: { days: "08", hours: "08", minutes: "12", seconds: "32" },
   },
-  { key: "rebate", size: "General", image: "/assets/promotions/rebate.png", lines: ["ＵＳＤＴ返利無上限", "每筆加碼贈 20%"] },
-  { key: "store", size: "General", image: "/assets/promotions/convenience-store.png", lines: ["超商儲值禮", "送 G-CLASS"] },
-  { key: "wheel", size: "General", image: "/assets/promotions/wheel.png", lines: ["天天轉 8,888", "武財神風輪盤"] },
+  { key: "rebate", size: "General", image: "/assets/promotions/rebate.webp", lines: ["ＵＳＤＴ返利無上限", "每筆加碼贈 20%"] },
+  { key: "store", size: "General", image: "/assets/promotions/convenience-store.webp", lines: ["超商儲值禮", "送 G-CLASS"] },
+  { key: "wheel", size: "General", image: "/assets/promotions/wheel.webp", lines: ["天天轉 8,888", "武財神風輪盤"] },
 ];
 
 // `isGuest` follows the same shared AuthProvider state TopUp's own avatar/
@@ -156,8 +156,8 @@ export default function ProfileContent({ forceGuest }: { forceGuest: boolean }) 
                   </>
                 ) : (
                   <>
-                    <ProfileCard loggedIn avatar="/assets/profile/avatar-placeholder.png" name="JESSICA" email="JESSICA123@gmail.com" memberId="1234567890" />
-                    <RewardVipCard level={MEMBER_LEVEL} currentExp={MEMBER_EXP} maxExp={MEMBER_MAX_EXP} continuousDeposit={MEMBER_CONTINUOUS_DEPOSIT} crystalImage={VIP_CARD_CRYSTAL_IMAGE} className="h-[236px] flex-1" borderColor="#f4f4f4" />
+                    <ProfileCard loggedIn avatar="/assets/profile/avatar-placeholder.webp" name="JESSICA" email="JESSICA123@gmail.com" memberId="1234567890" />
+                    <RewardVipCard level={MEMBER_LEVEL} currentExp={MEMBER_EXP} maxExp={MEMBER_MAX_EXP} continuousDeposit={MEMBER_CONTINUOUS_DEPOSIT} crystalGem={VIP_CARD_GEM} className="h-[236px] flex-1" borderColor="#f4f4f4" />
                   </>
                 )}
               </div>

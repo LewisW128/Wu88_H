@@ -6,7 +6,7 @@ import BackgroundSequence from "./BackgroundSequence";
 import MinPanelHeight from "./MinPanelHeight";
 import ProfileSidebar from "./ProfileSidebar";
 import { CURRENT_KIT_SCALE, DETAIL_PANEL_TOP_OFFSET, KIT_CARD_GAP, PLAIN_KIT_CARD_WIDTH, REWARD_KITS, RewardKitCard, RewardKitDetailPanel } from "./RewardKit";
-import RewardVipCard, { VIP_CARD_CRYSTAL_IMAGE } from "./RewardVipCard";
+import RewardVipCard, { VIP_CARD_GEM } from "./RewardVipCard";
 import ScaleToFit, { useHeightCappedScale } from "./ScaleToFit";
 import TalkingBar from "./TalkingBar";
 import TopBar from "./TopBar";
@@ -131,9 +131,9 @@ const DETAIL_PANEL_TOP = 58;
 // independently invented numbers for this page.
 // (Now shared from lib/member.ts so every page reads the same level.)
 // The crystal on this page's VIP card is the Lv.1-13 kit's own rotating gem
-// (RewardKit.tsx's `animatedImage` comment), reused per the user's own direct
+// (RewardKit.tsx's `gem` comment), reused per the user's own direct
 // call ("是同一組阿") rather than generated from the card's original still
-// photo -- see `VIP_CARD_CRYSTAL_IMAGE` in RewardVipCard.tsx, shared with
+// photo -- see `VIP_CARD_GEM` in RewardVipCard.tsx, shared with
 // /profile's card.
 
 // The background character art and the Reward_Kit row both need to stay
@@ -775,7 +775,7 @@ export default function RewardsCenterContent() {
                     currentExp={MEMBER_EXP}
                     maxExp={MEMBER_MAX_EXP}
                     continuousDeposit={MEMBER_CONTINUOUS_DEPOSIT}
-                    crystalImage={VIP_CARD_CRYSTAL_IMAGE}
+                    crystalGem={VIP_CARD_GEM}
                   />
                 </div>
               )}

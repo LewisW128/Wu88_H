@@ -1,4 +1,7 @@
-import { useId } from "react";
+"use client";
+
+import { useEffect, useRef } from "react";
+import { onVideoFrame } from "./videoFrameClock";
 
 // Every dot/mark in Figma's digital-dots.svg export is one closed subpath
 // merged into a single flattened <path> -- fine for a static image, but
@@ -51,44 +54,97 @@ const DOT_PATHS = [
   "M111.81 0C115.132 4.27778e-05 117.826 2.69374 117.826 6.0166C117.826 9.33949 115.132 12.0332 111.81 12.0332C108.487 12.0332 105.793 9.33951 105.793 6.0166C105.793 2.69372 108.487 0 111.81 0Z",
 ];
 
-// Deterministic per-dot stagger (no Math.random(), so server and client
-// render the same delays and never hydration-mismatch): spreading index*0.53
-// across a 3s window gives each dot a different phase, and varying duration
-// by index%4 keeps them from ever drifting back into sync with each other.
-function dotStyle(index: number): React.CSSProperties {
-  const delay = ((index * 0.53) % 3).toFixed(2);
-  const duration = (1.8 + (index % 4) * 0.3).toFixed(2);
-  return { animation: `dot-twinkle ${duration}s ease-in-out ${delay}s infinite` };
+const WIDTH = 379;
+const HEIGHT = 361;
+
+const FRAME_MS = 1000 / 24;
+
+// CSS "ease-in-out", i.e. cubic-bezier(0.42, 0, 0.58, 1).
+function easeInOut(x: number) {
+  let t = x;
+  for (let i = 0; i < 4; i++) {
+    const at = 3 * (1 - t) * (1 - t) * t * 0.42 + 3 * (1 - t) * t * t * 0.58 + t * t * t;
+    const slope = 3 * (1 - t) * (1 - t) * 0.42 + 6 * (1 - t) * t * 0.16 + 3 * t * t * 0.42;
+    t -= (at - x) / slope;
+  }
+  return 3 * (1 - t) * t * t + t * t * t;
+}
+
+// Opacity of one dot: 1 -> 0.15 -> 1, over and over. index*0.53 across a 3s
+// window gives each dot a different phase, and varying the duration by
+// index%4 keeps them from ever drifting back into sync with each other.
+function dotOpacity(index: number, seconds: number) {
+  const time = seconds - ((index * 0.53) % 3);
+  if (time <= 0) return 1;
+  const phase = (time / (1.8 + (index % 4) * 0.3)) % 1;
+  return 1 - 0.85 * easeInOut(phase < 0.5 ? phase * 2 : 2 - phase * 2);
 }
 
 export type TwinklingDotsProps = {
   className?: string;
+  /** false: hold still (e.g. inside a hidden carousel slide). */
+  active?: boolean;
 };
 
-// Figma "Container_BG"'s digital-dots decoration, redrawn as 41 separate
-// animated paths instead of one static image -- each dot fades out and back
-// in on its own staggered timer, so the cluster reads as gently twinkling
-// rather than a flat, motionless graphic.
-export default function TwinklingDots({ className }: TwinklingDotsProps) {
-  const gradientId = useId();
-  return (
-    <svg
-      className={className}
-      width="379"
-      height="361"
-      viewBox="0 0 379 361"
-      fill="none"
-      xmlns="http://www.w3.org/2000/svg"
-    >
-      <defs>
-        <linearGradient id={gradientId} x1="-75" y1="-114" x2="261" y2="332" gradientUnits="userSpaceOnUse">
-          <stop stopColor="#F4F4F4" stopOpacity="0.2" />
-          <stop offset="1" stopColor="white" />
-        </linearGradient>
-      </defs>
-      {DOT_PATHS.map((d, i) => (
-        <path key={i} d={d} fill={`url(#${gradientId})`} style={dotStyle(i)} />
-      ))}
-    </svg>
-  );
+// Figma "Container_BG"'s digital-dots decoration, drawn as 41 separate dots
+// instead of one static image -- each dot fades out and back in on its own
+// staggered timer, so the cluster reads as gently twinkling rather than a
+// flat, motionless graphic.
+//
+// Drawn on one small canvas, only while on screen, in the same instant as the
+// hero video's own next frame: the big masked hero area then has to be
+// recomposed 24 times a second instead of on every screen refresh. (As 41
+// CSS-animated paths the dots were the largest cost left on the page once the
+// hero became a video.) With no video playing it keeps its own 24fps timer.
+export default function TwinklingDots({ className, active = true }: TwinklingDotsProps) {
+  const ref = useRef<HTMLCanvasElement>(null);
+
+  useEffect(() => {
+    const canvas = ref.current;
+    const context = canvas?.getContext("2d");
+    if (!canvas || !context) return;
+    const shown = canvas.getBoundingClientRect().width / WIDTH || 1;
+    const scale = Math.min(2, shown * window.devicePixelRatio);
+    canvas.width = Math.round(WIDTH * scale);
+    canvas.height = Math.round(HEIGHT * scale);
+    context.scale(scale, scale);
+    const gradient = context.createLinearGradient(-75, -114, 261, 332);
+    gradient.addColorStop(0, "rgba(244,244,244,0.2)");
+    gradient.addColorStop(1, "white");
+    context.fillStyle = gradient;
+    const dots = DOT_PATHS.map((d) => new Path2D(d));
+
+    let last = 0;
+    const draw = () => {
+      last = performance.now();
+      context.clearRect(0, 0, WIDTH, HEIGHT);
+      dots.forEach((dot, i) => {
+        context.globalAlpha = dotOpacity(i, last / 1000);
+        context.fill(dot);
+      });
+    };
+    draw();
+    if (!active) return;
+
+    let onScreen = false;
+    let lastVideoFrame = 0;
+    const stopFollowing = onVideoFrame(() => {
+      lastVideoFrame = performance.now();
+      if (onScreen && lastVideoFrame - last > FRAME_MS / 2) draw();
+    });
+    const timer = setInterval(() => {
+      if (onScreen && performance.now() - lastVideoFrame > 250) draw();
+    }, FRAME_MS);
+    const observer = new IntersectionObserver(([entry]) => {
+      onScreen = entry.isIntersecting;
+    });
+    observer.observe(canvas);
+    return () => {
+      stopFollowing();
+      clearInterval(timer);
+      observer.disconnect();
+    };
+  }, [active]);
+
+  return <canvas ref={ref} aria-hidden width={WIDTH} height={HEIGHT} className={className} style={{ objectFit: "contain" }} />;
 }

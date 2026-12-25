@@ -1,8 +1,11 @@
 import { withBasePath } from "../lib/asset";
+import AlphaVideo from "./AlphaVideo";
 import TwinklingDots from "./TwinklingDots";
 
 export type ContainerBgProps = {
   variant?: "home" | "home-energy" | "casino" | "sport" | "promotions";
+  /** false while this hero is a hidden carousel slide: stops its animation. */
+  active?: boolean;
 };
 
 // The WU88 rainbow gradient (same palette as QuickLinks' border ring and
@@ -113,7 +116,7 @@ function GradientHeadline({ text, gradientId }: { text: string; gradientId: stri
 // this variant's own source photo -- same pre-cutout RGBA pipeline as
 // every other hero here, just authored with AI tools instead of a studio
 // shoot. Box (348,-12, 1536x1024) is Figma's own updated layer position,
-// re-measured after the swap rather than assumed unchanged. Now a sprite
+// re-measured after the swap rather than assumed unchanged. Now an animated
 // loop too (see its own render branch below and globals.css'
 // home-energy-hero-sprite comment) -- Figma's own source is still just
 // the one still, but the Casino/Sport treatment of animating a locked-off
@@ -137,36 +140,33 @@ function GradientHeadline({ text, gradientId }: { text: string; gradientId: stri
 // with motion added -- Casino's first prompt attempt read as sighing
 // instead of swaying (open-mouth exhale expression), fixed by dropping
 // "breathing" from the prompt and explicitly asking for a closed-mouth
-// smile. Both play back as a background-position-stepped sprite sheet
-// (casino-hero-sprite / sports-hero-sprite @keyframes in globals.css), not
-// a <video> -- MP4/H.264 can't carry alpha, and both heroes need a
-// transparent background to sit over the page like their original cutout
-// photos did.
+// smile.
+//
+// All five heroes play as AlphaVideo (see that component) at the original
+// clips' full frame rate. They used to be 6fps sprite sheets stepped with
+// background-position: each sheet unpacked to ~125MB and every step repainted
+// it, which froze the page. The sheets are kept in public/ as the source of
+// the cut-out edges but are no longer loaded.
 // Pins its children to the right edge in a 1728px box when `anchored` (see
 // ContainerBg's own comment); a plain pass-through otherwise.
 function Anchor({ anchored, children }: { anchored: boolean; children: React.ReactNode }) {
   return anchored ? <div className="pointer-events-none absolute right-0 top-0 h-full w-[1728px]">{children}</div> : <>{children}</>;
 }
 
-const SPRITE_FRAME_COUNT = 31;
-const SPRITE_DURATION_S = SPRITE_FRAME_COUNT / 6;
-const SPORTS_SPRITE_FRAME_W = 770;
-const SPORTS_SPRITE_FRAME_H = 1096;
-const CASINO_SPRITE_FRAME_W = 763;
-const CASINO_SPRITE_FRAME_H = 1052;
-const HOME_SPRITE_FRAME_W = 893;
-const HOME_SPRITE_FRAME_H = 1046;
-const PROMO_SPRITE_FRAME_W = 1536;
-const PROMO_SPRITE_FRAME_H = 1024;
-// Only 20 frames (not 31) -- a subtle idle sway loop, not a full action
-// sequence, so it didn't need as many round trips through upload/remove-
-// background/download. Own duration constant since SPRITE_DURATION_S is
-// pinned to the shared 31-frame count.
-const HOME_ENERGY_SPRITE_FRAME_COUNT = 20;
-const HOME_ENERGY_SPRITE_DURATION_S = HOME_ENERGY_SPRITE_FRAME_COUNT / 6;
-const HOME_ENERGY_SPRITE_FRAME_W = 1536;
-const HOME_ENERGY_SPRITE_FRAME_H = 1024;
-export default function ContainerBg({ variant = "home" }: ContainerBgProps) {
+// On-page (design px) size of each hero. The videos' own pixel sizes are
+// passed next to them below.
+const SPORTS_HERO_W = 770;
+const SPORTS_HERO_H = 1096;
+const CASINO_HERO_W = 763;
+const CASINO_HERO_H = 1052;
+const HOME_HERO_W = 893;
+const HOME_HERO_H = 1046;
+const PROMO_HERO_W = 1536;
+const PROMO_HERO_H = 1024;
+const HOME_ENERGY_HERO_W = 1536;
+const HOME_ENERGY_HERO_H = 1024;
+
+export default function ContainerBg({ variant = "home", active = true }: ContainerBgProps) {
   const isCasino = variant === "casino";
   const isSport = variant === "sport";
   const isPromotions = variant === "promotions";
@@ -205,16 +205,13 @@ export default function ContainerBg({ variant = "home" }: ContainerBgProps) {
               box size reads as object-cover would, without sports-hero's
               extra contain/centering wrapper. */}
           <Anchor anchored={hasHeadline}>
-            <div
-              aria-hidden
+            <AlphaVideo
+              src="/animation/alpha/casino-hero.mp4"
+              poster="/animation/alpha/casino-hero-poster.webp"
+              frameWidth={816}
+              frameHeight={1124}
               className="pointer-events-none absolute left-[731px] top-[-8px]"
-              style={{
-                width: CASINO_SPRITE_FRAME_W,
-                height: CASINO_SPRITE_FRAME_H,
-                backgroundImage: `url(${withBasePath("/animation/casino-hero-sprite.webp")})`,
-                backgroundSize: `${CASINO_SPRITE_FRAME_W * 6}px ${CASINO_SPRITE_FRAME_H * 6}px`,
-                animation: `casino-hero-sprite ${SPRITE_DURATION_S}s steps(1, end) infinite`,
-              }}
+              style={{ width: CASINO_HERO_W, height: CASINO_HERO_H }}
             />
           </Anchor>
         </>
@@ -228,15 +225,13 @@ export default function ContainerBg({ variant = "home" }: ContainerBgProps) {
               that doesn't share the box's aspect ratio. */}
           <Anchor anchored={hasHeadline}>
             <div className="pointer-events-none absolute bottom-[-18px] left-[711px] flex h-[1096px] w-[877px] items-center justify-center">
-              <div
-                aria-hidden
-                style={{
-                  width: SPORTS_SPRITE_FRAME_W,
-                  height: SPORTS_SPRITE_FRAME_H,
-                  backgroundImage: `url(${withBasePath("/animation/sports-hero-sprite.webp")})`,
-                  backgroundSize: `${SPORTS_SPRITE_FRAME_W * 6}px ${SPORTS_SPRITE_FRAME_H * 6}px`,
-                  animation: `sports-hero-sprite ${SPRITE_DURATION_S}s steps(1, end) infinite`,
-                }}
+              <AlphaVideo
+                src="/animation/alpha/sports-hero.mp4"
+                poster="/animation/alpha/sports-hero-poster.webp"
+                frameWidth={804}
+                frameHeight={1144}
+                className=""
+                style={{ width: SPORTS_HERO_W, height: SPORTS_HERO_H }}
               />
             </div>
           </Anchor>
@@ -248,7 +243,7 @@ export default function ContainerBg({ variant = "home" }: ContainerBgProps) {
               matches Casino/Sport's hollow-outline GradientHeadline look
               instead, same as Casino's own flat-fill original did before. */}
           <GradientHeadline text="PROMOTIONS" gradientId="promotions-headline-stroke" />
-          {/* Sprite replaces the plain static photo: 31 frames of her
+          {/* Animation replaces the plain static photo: a clip of her
               opening the chest and showing off the glowing crystals,
               individually background-removed off a white-background Kling
               generation (source photo already RGBA-transparent, matching
@@ -258,21 +253,18 @@ export default function ContainerBg({ variant = "home" }: ContainerBgProps) {
               (1536x1024), so stretching straight to the box size introduces
               no distortion. */}
           <Anchor anchored={hasHeadline}>
-            <div
-              aria-hidden
+            <AlphaVideo
+              src="/animation/alpha/promotions-hero.mp4"
+              poster="/animation/alpha/promotions-hero-poster.webp"
+              frameWidth={1176}
+              frameHeight={784}
               className="pointer-events-none absolute left-[276px] top-[27px]"
-              style={{
-                width: PROMO_SPRITE_FRAME_W,
-                height: PROMO_SPRITE_FRAME_H,
-                backgroundImage: `url(${withBasePath("/assets/promotions/hero-sprite.webp")})`,
-                backgroundSize: `${PROMO_SPRITE_FRAME_W * 6}px ${PROMO_SPRITE_FRAME_H * 6}px`,
-                animation: `promo-hero-sprite ${SPRITE_DURATION_S}s steps(1, end) infinite`,
-              }}
+              style={{ width: PROMO_HERO_W, height: PROMO_HERO_H }}
             />
           </Anchor>
         </>
       ) : isHomeEnergy ? (
-        // Sprite replaces the plain static photo: 20 frames of a confident,
+        // Animation replaces the plain static photo: a confident,
         // charismatic idle sway facing the camera (see globals.css's own
         // comment on why 20, not 31, and why the source had to be
         // regenerated against a white backdrop before extracting frames --
@@ -282,33 +274,30 @@ export default function ContainerBg({ variant = "home" }: ContainerBgProps) {
         // (1176x784) shares the exact same 1.5 aspect as this box
         // (1536x1024), so stretching straight to the box size introduces
         // no distortion -- same box Figma's own updated layer reported.
-        <div
-          aria-hidden
+        <AlphaVideo
+          src="/animation/alpha/home-energy-hero.mp4"
+          poster="/animation/alpha/home-energy-hero-poster.webp"
+          frameWidth={1176}
+          frameHeight={784}
+          active={active}
           className="pointer-events-none absolute left-[348px] top-[-12px]"
-          style={{
-            width: HOME_ENERGY_SPRITE_FRAME_W,
-            height: HOME_ENERGY_SPRITE_FRAME_H,
-            backgroundImage: `url(${withBasePath("/animation/home-energy-hero-sprite.webp")})`,
-            backgroundSize: `${HOME_ENERGY_SPRITE_FRAME_W * 6}px ${HOME_ENERGY_SPRITE_FRAME_H * 6}px`,
-            animation: `home-energy-hero-sprite ${HOME_ENERGY_SPRITE_DURATION_S}s steps(1, end) infinite`,
-          }}
+          style={{ width: HOME_ENERGY_HERO_W, height: HOME_ENERGY_HERO_H }}
         />
       ) : (
-        <div
-          aria-hidden
+        <AlphaVideo
+          src="/animation/alpha/home-hero.mp4"
+          poster="/animation/alpha/home-hero-poster.webp"
+          frameWidth={884}
+          frameHeight={1036}
+          active={active}
           className="pointer-events-none absolute left-[629px] top-[32px]"
-          style={{
-            width: HOME_SPRITE_FRAME_W,
-            height: HOME_SPRITE_FRAME_H,
-            backgroundImage: `url(${withBasePath("/animation/home-hero-sprite.webp")})`,
-            backgroundSize: `${HOME_SPRITE_FRAME_W * 6}px ${HOME_SPRITE_FRAME_H * 6}px`,
-            animation: `home-hero-sprite ${SPRITE_DURATION_S}s steps(1, end) infinite`,
-          }}
+          style={{ width: HOME_HERO_W, height: HOME_HERO_H }}
         />
       )}
 
       <Anchor anchored={hasHeadline}>
         <TwinklingDots
+          active={active}
           className={`pointer-events-none absolute top-[82px] h-[361px] w-[378.536px] -translate-x-1/2 ${
             isCasino
               ? "left-[calc(50%+158.27px)]"

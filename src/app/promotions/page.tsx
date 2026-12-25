@@ -86,13 +86,13 @@ const topPromotions: (PromotionCardProps & { key: string })[] = [
   {
     key: "usdt",
     size: "Large",
-    image: "/assets/promotions/large-usdt.png",
+    image: "/assets/promotions/large-usdt.webp",
     lines: ["新會員首儲『贈』", "200,000"],
     countdown: { days: "08", hours: "08", minutes: "12", seconds: "32" },
   },
-  { key: "rebate", size: "General", image: "/assets/promotions/rebate.png", lines: ["ＵＳＤＴ返利無上限", "每筆加碼贈 20%"] },
-  { key: "store", size: "General", image: "/assets/promotions/convenience-store.png", lines: ["超商儲值禮", "送 G-CLASS"] },
-  { key: "wheel", size: "General", image: "/assets/promotions/wheel.png", lines: ["天天轉 8,888", "武財神風輪盤"] },
+  { key: "rebate", size: "General", image: "/assets/promotions/rebate.webp", lines: ["ＵＳＤＴ返利無上限", "每筆加碼贈 20%"] },
+  { key: "store", size: "General", image: "/assets/promotions/convenience-store.webp", lines: ["超商儲值禮", "送 G-CLASS"] },
+  { key: "wheel", size: "General", image: "/assets/promotions/wheel.webp", lines: ["天天轉 8,888", "武財神風輪盤"] },
 ];
 
 // The page's own "所有優惠" grid: this is Figma's own 全部 tab state (node
@@ -102,7 +102,7 @@ const allPromotions: (PromotionCardProps & { key: string })[] = [
   {
     key: "new-member",
     size: "Large",
-    image: "/assets/promotions/large-usdt.png",
+    image: "/assets/promotions/large-usdt.webp",
     lines: ["新會員首儲『贈』", "200,000"],
     countdown: { days: "08", hours: "08", minutes: "12", seconds: "32" },
   },

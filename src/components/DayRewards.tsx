@@ -557,7 +557,7 @@ export default function DayRewards() {
         />
         <img
           alt=""
-          src={withBasePath("/assets/day-rewards/character.png")}
+          src={withBasePath("/assets/day-rewards/character.webp")}
           className="pointer-events-none absolute inset-x-0 top-0 aspect-[1498/1050] size-full object-cover"
         />
         <img

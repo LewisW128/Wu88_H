@@ -160,7 +160,7 @@ function AccountHeader() {
 
       <div className="absolute left-[18px] top-1/2 flex -translate-y-1/2 items-center gap-[20px]">
         <div className="size-[98px] shrink-0 overflow-hidden rounded-full border-2 border-[#23f3d5]">
-          <img alt="" src={withBasePath("/assets/profile/avatar-placeholder.png")} className="size-full object-cover" />
+          <img alt="" src={withBasePath("/assets/profile/avatar-placeholder.webp")} className="size-full object-cover" />
         </div>
         <div className="flex w-[327px] flex-col items-start gap-[10px]">
           <p className="min-w-full truncate text-[20px] font-black leading-[32px] tracking-[0.35px] text-[#3e4140]">@ JESSICA</p>

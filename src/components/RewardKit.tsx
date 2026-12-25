@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { withBasePath } from "../lib/asset";
+import GemVideo from "./GemVideo";
 
 export type RewardKitLevelRow = { level: string; usdt: string };
 
@@ -17,7 +18,7 @@ export type RewardKitData = {
   // first entry for the pipeline). Still optional in the type since the
   // static `image` is the real fallback if a future bracket is added
   // without one.
-  animatedImage?: string;
+  gem: string;
   rewardTable: RewardKitLevelRow[];
 };
 
@@ -71,7 +72,7 @@ export const REWARD_KITS: RewardKitData[] = [
     levelEnd: 13,
     image: "/assets/rewards/lv-01-13.png",
     // Started as a proof-of-concept on this one gem before doing the rest
-    // (now all 8 brackets have their own `animatedImage`, same pipeline).
+    // (now all 8 brackets have their own `gem`, same pipeline).
     // Rotation is baked into the asset itself (AI image-to-video from this
     // same static PNG, background removed and re-keyed against its own
     // gem shape rather than a flat color threshold, so the gem's own dark
@@ -79,22 +80,22 @@ export const REWARD_KITS: RewardKitData[] = [
     // the real background); the floating bob is added separately via the
     // `gem-float` CSS keyframe where this asset is actually used, not part
     // of the video itself.
-    animatedImage: "/assets/rewards/gem-lv-01-13-rotate.webp",
+    gem: "01-13",
     rewardTable: KIT0_TABLE,
   },
-  // `gem-lv-14-27-rotate.webp` is the ONE exception to this file's own
+  // `14-27` is the ONE exception to this file's own
   // "all 8 via AI image-to-video" comment above -- swapped out per the
   // user's own direct request for a real pre-rendered 238-frame PNG
   // sequence instead (D:\works\09_WU88-H\source\public\Animations\
   // Stone_02), already properly alpha-transparent (no chroma-key step
   // needed at all, unlike every other kit's own asset).
-  { name: "琥珀石寶箱", levelRange: "Lv.14-27", levelStart: 14, levelEnd: 27, image: "/assets/rewards/lv-14-27.png", animatedImage: "/assets/rewards/gem-lv-14-27-rotate.webp", rewardTable: buildRewardTable(14, 27, 1500) },
-  { name: "摩根石寶箱", levelRange: "Lv.28-40", levelStart: 28, levelEnd: 40, image: "/assets/rewards/lv-28-40.png", animatedImage: "/assets/rewards/gem-lv-28-40-rotate.webp", rewardTable: buildRewardTable(28, 40, 4500) },
-  { name: "血鑽石寶箱", levelRange: "Lv.41-53", levelStart: 41, levelEnd: 53, image: "/assets/rewards/lv-41-53.png", animatedImage: "/assets/rewards/gem-lv-41-53-rotate.webp", rewardTable: buildRewardTable(41, 53, 13500) },
-  { name: "綠寶石寶箱", levelRange: "Lv.54-66", levelStart: 54, levelEnd: 66, image: "/assets/rewards/lv-54-66.png", animatedImage: "/assets/rewards/gem-lv-54-66-rotate.webp", rewardTable: buildRewardTable(54, 66, 40500) },
-  { name: "翡翠石寶箱", levelRange: "Lv.67-79", levelStart: 67, levelEnd: 79, image: "/assets/rewards/lv-67-79.png", animatedImage: "/assets/rewards/gem-lv-67-79-rotate.webp", rewardTable: buildRewardTable(67, 79, 121500) },
-  { name: "孔雀石寶箱", levelRange: "Lv.80-92", levelStart: 80, levelEnd: 92, image: "/assets/rewards/lv-80-92.png", animatedImage: "/assets/rewards/gem-lv-80-92-rotate.webp", rewardTable: buildRewardTable(80, 92, 364500) },
-  { name: "合金石寶箱", levelRange: "Lv.93-100", levelStart: 93, levelEnd: 100, image: "/assets/rewards/lv-93-100.png", animatedImage: "/assets/rewards/gem-lv-93-100-rotate.webp", rewardTable: buildRewardTable(93, 100, 1093500) },
+  { name: "琥珀石寶箱", levelRange: "Lv.14-27", levelStart: 14, levelEnd: 27, image: "/assets/rewards/lv-14-27.png", gem: "14-27", rewardTable: buildRewardTable(14, 27, 1500) },
+  { name: "摩根石寶箱", levelRange: "Lv.28-40", levelStart: 28, levelEnd: 40, image: "/assets/rewards/lv-28-40.png", gem: "28-40", rewardTable: buildRewardTable(28, 40, 4500) },
+  { name: "血鑽石寶箱", levelRange: "Lv.41-53", levelStart: 41, levelEnd: 53, image: "/assets/rewards/lv-41-53.png", gem: "41-53", rewardTable: buildRewardTable(41, 53, 13500) },
+  { name: "綠寶石寶箱", levelRange: "Lv.54-66", levelStart: 54, levelEnd: 66, image: "/assets/rewards/lv-54-66.png", gem: "54-66", rewardTable: buildRewardTable(54, 66, 40500) },
+  { name: "翡翠石寶箱", levelRange: "Lv.67-79", levelStart: 67, levelEnd: 79, image: "/assets/rewards/lv-67-79.png", gem: "67-79", rewardTable: buildRewardTable(67, 79, 121500) },
+  { name: "孔雀石寶箱", levelRange: "Lv.80-92", levelStart: 80, levelEnd: 92, image: "/assets/rewards/lv-80-92.png", gem: "80-92", rewardTable: buildRewardTable(80, 92, 364500) },
+  { name: "合金石寶箱", levelRange: "Lv.93-100", levelStart: 93, levelEnd: 100, image: "/assets/rewards/lv-93-100.png", gem: "93-100", rewardTable: buildRewardTable(93, 100, 1093500) },
 ];
 
 // The little ribbon/medal glyph next to every kit's name (Figma "Actions",
@@ -189,7 +190,7 @@ export function RewardKitCard({
 }) {
   // Per the user's own direct call ("當我hover的時候會開始漂浮選轉" -- only
   // starts floating/rotating on hover, not always-on): every kit now has
-  // its own `kit.animatedImage` (its own comment), so this hover-swap
+  // its own `kit.gem` (its own comment), so this hover-swap
   // applies uniformly across the whole row. `key={hovered}` forces a
   // remount on the SAME
   // element BackgroundSequence.tsx's own comment already established this
@@ -198,7 +199,7 @@ export function RewardKitCard({
   // remount does -- so re-hovering after the rotation already finished
   // restarts it from frame 0 instead of holding on the last frame.
   const [hovered, setHovered] = useState(false);
-  const showAnimated = hovered && !!kit.animatedImage;
+  const showAnimated = hovered;
 
   return (
     <button
@@ -257,12 +258,11 @@ export function RewardKitCard({
             same double-transform trap this file's own comment above already
             names elsewhere). */}
         <div className={`absolute left-1/2 top-1/2 size-[93px] -translate-x-1/2 -translate-y-1/2 ${showAnimated ? "scale-[1.15]" : ""}`}>
-          <img
-            key={String(showAnimated)}
-            alt={kit.levelRange}
-            src={withBasePath(showAnimated ? kit.animatedImage! : kit.image)}
-            className={`size-full object-contain ${showAnimated ? "animate-[gem-float_3s_ease-in-out_infinite]" : ""}`}
-          />
+          {showAnimated ? (
+            <GemVideo gem={kit.gem} size="sm" alt={kit.levelRange} className="size-full animate-[gem-float_3s_ease-in-out_infinite]" />
+          ) : (
+            <img alt={kit.levelRange} src={withBasePath(kit.image)} className="size-full object-contain" />
+          )}
         </div>
       </div>
       {/* `bottom-[10px]`, not the original `20px` -- Figma's own new
@@ -339,99 +339,6 @@ function panelPath(h: number) {
 // A keyword picked out in the description's teal.
 function Hl({ children }: { children: React.ReactNode }) {
   return <span className="text-[#14d8bb]">{children}</span>;
-}
-
-// Hidden SVG `<defs>` for the big detail-panel gem's own experimental
-// breathing glow (its own callsite's comment on why this is a single-image
-// SVG filter, not a second stacked `<img>` copy).
-//
-// The grayscale-contrast version tried here (per the user's own earlier
-// direct suggestion, "將發光那一層變成灰階然後加大對比 用濾鏡screen蓋在彩色的本體上
-// 試試看") had a real bug the user's own report caught exactly ("你的glow似乎
-// 被黑邊的模糊蓋過了" / "現在發的是黑光" / "不是亮部的顏色"): the animated
-// `feFuncA` there only scaled ALPHA, on a layer whose whole interior was
-// already fully opaque -- at the peak of the pulse that alpha clamps to 1
-// across the ENTIRE gem silhouette regardless of color, and since MOST of
-// that silhouette's own contrasted grayscale value is crushed near-black
-// (only the crack itself reads near-white), screen-blending that now-
-// opaque, mostly-black layer produced visible black fringing right where
-// it should have been a bright glow, not the crack's own real color.
-//
-// This version isolates the bright pixels FIRST, before anything gets
-// blurred or its alpha touched: `feColorMatrix type="luminanceToAlpha"`
-// puts each pixel's own brightness into `lum`'s alpha channel, then
-// `highlightMask`'s `feFuncA` step table keeps only the brightest ~1/8 of
-// that range as opaque and crushes everything below it to fully
-// TRANSPARENT (not merely dark) -- a genuine hard cutoff. `feComposite
-// operator="in"` then pulls the ORIGINAL crack's own real color (its true
-// bright cyan/white, not a flattened grayscale value) out of
-// `SourceGraphic` wherever that mask is opaque, and nothing anywhere else
-// -- the dark rock body is fully transparent in `brightColor`, not opaque
-// black, so there is no dark layer left for the pulse to accidentally
-// clamp to full strength and screen-blend over the whole gem.
-function GemGlowFilter() {
-  return (
-    <svg width="0" height="0" style={{ position: "absolute" }} aria-hidden>
-      <defs>
-        <filter id="gem-glow-bloom" x="-50%" y="-50%" width="200%" height="200%">
-          {/* `0 0 0 0 1 1 1 1 1` (cutoff ~0.5), not the original
-              `0 0 0 0 0 0 0 1 1` (cutoff ~0.75) -- per the user's own
-              direct report after the black-fringe fix ("因為現在已經看不出來
-              亮暗變化了"): isolating ONLY the very brightest core pixels
-              fixed the color bug, but left too little actual area for the
-              pulse to visibly sweep across. Lowering the cutoff brings in
-              the crack's own dimmer surrounding glow too, still well clear
-              of the dark rock body's own much lower luminance. */}
-          <feColorMatrix in="SourceGraphic" type="luminanceToAlpha" result="lum" />
-          <feComponentTransfer in="lum" result="highlightMask">
-            <feFuncA type="table" tableValues="0 0 0 0 1 1 1 1 1" />
-          </feComponentTransfer>
-          <feComposite in="SourceGraphic" in2="highlightMask" operator="in" result="brightColor" />
-          {/* Two blur passes off the SAME `brightColor` bright-only pass,
-              not one -- per the user's own direct follow-up ("可以再加上一層
-              glow嗎" / "讓發光體有光暈出現"): `tightBlur` (5px) is a sharp
-              bright core right at the crack; `wideBlur` (18px) spreads that
-              same bright-only pass much further out into a soft ambient
-              halo/aura around it, the way a real bloom shader layers a
-              tight core over a wide soft glow rather than relying on one
-              blur radius to do both jobs. Blurring `brightColor` (already
-              transparent outside the crack) instead of the WHOLE gem is
-              also what keeps this halo from re-introducing the same black-
-              fringing bug -- there's no opaque dark color anywhere in it
-              left to leak. */}
-          <feGaussianBlur in="brightColor" stdDeviation="6" result="tightBlur" />
-          <feGaussianBlur in="brightColor" stdDeviation="22" result="wideBlur" />
-          {/* `0;2.8;0`, not the original `0.15;0.9;0.15` -- per the user's
-              own direct report ("感覺像恆亮" -- reads as constantly lit): a
-              `feBlend mode="screen"` result can only ever get BRIGHTER than
-              `SourceGraphic`'s own baseline, never dimmer than it, so at the
-              trough this layer still contributed a little extra light on
-              top of the crack's own already-bright base pixels, and the gap
-              to the peak wasn't wide enough to read as a real flash rather
-              than a faint shimmer. Trough all the way to literal 0 (this
-              layer contributes nothing, leaving just the source's own
-              natural brightness) and a peak pushed well past 1 (saturates
-              solid white at the crack, a genuine flare) makes the swing
-              between the two states unmistakable. Both the core and the
-              halo share this exact same breathing cycle (same `values`/
-              `dur`, not offset) so they read as one light source pulsing,
-              not two independently-timed layers. */}
-          <feComponentTransfer in="tightBlur" result="corePulsed">
-            <feFuncA type="linear" slope="0">
-              <animate attributeName="slope" values="0;4;0" dur="3s" repeatCount="indefinite" />
-            </feFuncA>
-          </feComponentTransfer>
-          <feComponentTransfer in="wideBlur" result="haloPulsed">
-            <feFuncA type="linear" slope="0">
-              <animate attributeName="slope" values="0;4;0" dur="3s" repeatCount="indefinite" />
-            </feFuncA>
-          </feComponentTransfer>
-          <feBlend in="SourceGraphic" in2="haloPulsed" mode="screen" result="withHalo" />
-          <feBlend in="withHalo" in2="corePulsed" mode="screen" />
-        </filter>
-      </defs>
-    </svg>
-  );
 }
 
 export function RewardKitDetailPanel({
@@ -573,7 +480,7 @@ export function RewardKitDetailPanel({
         {/* Per the user's own direct call ("這裡顯示的能量石 不需要hover就會自轉"
             -- this large detail-panel gem always spins, no hover needed,
             unlike the small card's own hover-gated version): plays
-            `kit.animatedImage` (its own comment) straight away whenever it
+            `kit.gem` (its own comment) straight away whenever it
             exists. Now also always-on `gem-float` (a later direct call,
             "這裡的石頭也要微微的上下漂浮，跟下方選項hover效果一樣") -- same reasoning
             as the rotation above: this instance has no hover state to gate
@@ -600,42 +507,11 @@ export function RewardKitDetailPanel({
             image's own aspect ratio. Setting both dimensions explicitly
             (the asset is square, so equal) sidesteps that algorithm rather
             than depending on it. */}
-        {(() => {
-          const gemSrc = withBasePath(kit.animatedImage ?? kit.image);
-          return (
-            <>
-              {/* Per the user's own direct call ("這個石頭的裂縫的亮部有微光像呼吸
-                  般閃爍" / "很像是石頭裡面有個發光體"), now rolled out to all 8 kits
-                  ("其他石頭比照辦理吧") after confirming the effect on 青銅寶箱
-                  first. A SINGLE `<img>` with an SVG `filter="url(#...)"`,
-                  NOT two stacked `<img>` copies of the same source -- a
-                  two-layer version here (brightened+blurred copy on top,
-                  `mix-blend-mode: screen`) looked right on a still frame,
-                  but `gemSrc` is `kit.animatedImage`, an ANIMATED webp: two
-                  independent `<img>` instances of the same animated source
-                  don't decode/paint perfectly in lockstep, so the two
-                  copies visibly drifted apart into an offset "ghost"
-                  duplicate of the rotating stone within a couple seconds --
-                  confirmed live exactly as the user's own screenshot showed
-                  it. An SVG filter chain instead derives the bloom from
-                  THIS element's own single rendered frame every repaint (see
-                  the `<GemGlowFilter>` def below) -- there is only ever one
-                  decoded/rotating image, so there is nothing left for a
-                  bloom copy to drift out of sync with. The luminance
-                  threshold inside that filter (its own comment) isolates
-                  whichever pixels are brightest in THIS kit's own gem, not
-                  a hardcoded color, so it applies uniformly across all 8
-                  without per-kit tuning. */}
-              <img
-                alt=""
-                src={gemSrc}
-                className="size-[432px] max-w-none animate-[gem-float_3s_ease-in-out_infinite] object-contain"
-                style={{ filter: "url(#gem-glow-bloom)" }}
-              />
-              <GemGlowFilter />
-            </>
-          );
-        })()}
+        {/* `glow`: the user's own direct call ("這個石頭的裂縫的亮部有微光像呼吸般
+            閃爍" / "很像是石頭裡面有個發光體"), on all 8 kits. See gemGlow.ts. */}
+        <div className="size-[432px] shrink-0 animate-[gem-float_3s_ease-in-out_infinite]">
+          <GemVideo gem={kit.gem} size="lg" glow className="size-full" />
+        </div>
       </div>
 
       {/* `items-start`, not the original `items-center` -- centering only

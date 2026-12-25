@@ -1,4 +1,4 @@
-import { withBasePath } from "../lib/asset";
+import AlphaVideo from "./AlphaVideo";
 
 export type BackgroundSequenceStage = "idle" | "selected";
 
@@ -14,25 +14,25 @@ export type BackgroundSequenceStage = "idle" | "selected";
 // continuous take, not independent loops, so "02" has to visually pick up
 // exactly where "01" left off rather than replaying from its own start.
 //
-// Each folder was encoded (see the one-off build script this project used,
-// not checked in) into a single non-looping animated WEBP at 30fps --
-// hundreds of individual PNGs would be far too many requests, and a sprite-
-// sheet-in-CSS-background (this project's usual technique for a shorter
-// idle loop, see ContainerBg) doesn't scale to 183/115 frames without the
-// sheet itself becoming an unreasonably large single image. WEBP keeps the
-// alpha channel both PNG sequences render with (MP4 can't carry alpha, see
-// ContainerBg's own comment on why its hero sprites aren't plain video).
+// Each part is an AlphaVideo (H.264 + separate transparency, decoded by the
+// graphics chip). The original 30fps animated WEBPs are still in public/animation as the
+// source, but no longer loaded: the browser had to unpack those frame by
+// frame on the CPU, which stalled the whole page on phones.
 //
-// `key={stage}` forces a full remount when the stage changes, which is what
-// actually restarts the (loop:1, i.e. play-once-then-hold-last-frame) WEBP
-// from its own frame 0 -- swapping just the `src` on a live <img> does not
-// reliably restart an already-decoded animated image in every browser.
+// `key={stage}` forces a full remount when the stage changes, so each part
+// starts from its own first frame; `loop={false}` plays it once and holds the
+// last frame.
 export default function BackgroundSequence({ stage, className }: { stage: BackgroundSequenceStage; className?: string }) {
+  const name = stage === "selected" ? "rewards-bg-02" : "rewards-bg-01";
   return (
-    <img
+    <AlphaVideo
       key={stage}
-      alt=""
-      src={withBasePath(stage === "selected" ? "/animation/rewards-bg-02.webp" : "/animation/rewards-bg-01.webp")}
+      src={`/animation/alpha/${name}.mp4`}
+      poster={`/animation/alpha/${name}-poster.webp`}
+      frameWidth={1280}
+      frameHeight={720}
+      loop={false}
+      fit="cover"
       className={className}
     />
   );

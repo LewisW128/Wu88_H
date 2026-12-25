@@ -32,13 +32,13 @@ import { MEMBER_BEST_BET, MEMBER_BEST_WIN, MEMBER_LEVEL_COLOR, MEMBER_LEVEL_LABE
 
 const winListRows: RankSectionProps[] = [
   // The logged-in member's own row: Lv.8, her best round (lib/member.ts).
-  { avatar: "/assets/win-list/avatar-0.png", name: "@Jessica", levelLabel: MEMBER_LEVEL_LABEL, levelBackground: MEMBER_LEVEL_COLOR, bet: formatMoney(MEMBER_BEST_BET), win: `+ ${formatMoney(MEMBER_BEST_WIN)}`, odds: `${(MEMBER_BEST_WIN / MEMBER_BEST_BET).toLocaleString("en-US", { minimumFractionDigits: 2 })}x`, thumb: "/assets/win-list/game-0.png" },
-  { avatar: "/assets/win-list/avatar-1.png", name: "@Jackson", levelLabel: "Lv.100", levelBackground: DEFAULT_RING_COLOR, bet: "1,000", win: "+ 9,000,000", odds: "0.00x", thumb: "/assets/win-list/game-1.png" },
-  { avatar: "/assets/win-list/avatar-2.png", name: "@Alex", levelLabel: "Lv.92", levelBackground: "#5fabe7", bet: "990", win: "+ 800,000", odds: "0.00x", thumb: "/assets/win-list/game-2.png" },
-  { avatar: "/assets/win-list/avatar-3.png", name: "@Jannie", levelLabel: "Lv.66", levelBackground: "#e9cf88", levelOpacity: 0.66, bet: "20,000", win: "+ 5,020,000", odds: "0.00x", thumb: "/assets/win-list/game-3.png" },
-  { avatar: "/assets/win-list/avatar-4.png", name: "@Jasmine", levelLabel: "Lv.27", levelBackground: "#2470d2", bet: "4,000", win: "+ 18,200,050", odds: "0.00x", thumb: "/assets/win-list/game-4.png" },
-  { avatar: "/assets/win-list/avatar-5.png", name: "@Jannifer", levelLabel: "Lv.40", levelBackground: "#8d54d8", bet: "360", win: "+ 15,600,000", odds: "0.00x", thumb: "/assets/win-list/game-5.png" },
-  { avatar: "/assets/win-list/avatar-6.png", name: "@Russell", levelLabel: "Lv.40", levelBackground: "#8d54d8", bet: "5,000", win: "+ 20,100,000", odds: "0.00x", thumb: "/assets/win-list/game-5.png" },
+  { avatar: "/assets/win-list/avatar-0.png", name: "@Jessica", levelLabel: MEMBER_LEVEL_LABEL, levelBackground: MEMBER_LEVEL_COLOR, bet: formatMoney(MEMBER_BEST_BET), win: `+ ${formatMoney(MEMBER_BEST_WIN)}`, odds: `${(MEMBER_BEST_WIN / MEMBER_BEST_BET).toLocaleString("en-US", { minimumFractionDigits: 2 })}x`, thumb: "/assets/win-list/game-0.webp" },
+  { avatar: "/assets/win-list/avatar-1.png", name: "@Jackson", levelLabel: "Lv.100", levelBackground: DEFAULT_RING_COLOR, bet: "1,000", win: "+ 9,000,000", odds: "0.00x", thumb: "/assets/win-list/game-1.webp" },
+  { avatar: "/assets/win-list/avatar-2.png", name: "@Alex", levelLabel: "Lv.92", levelBackground: "#5fabe7", bet: "990", win: "+ 800,000", odds: "0.00x", thumb: "/assets/win-list/game-2.webp" },
+  { avatar: "/assets/win-list/avatar-3.png", name: "@Jannie", levelLabel: "Lv.66", levelBackground: "#e9cf88", levelOpacity: 0.66, bet: "20,000", win: "+ 5,020,000", odds: "0.00x", thumb: "/assets/win-list/game-3.webp" },
+  { avatar: "/assets/win-list/avatar-4.png", name: "@Jasmine", levelLabel: "Lv.27", levelBackground: "#2470d2", bet: "4,000", win: "+ 18,200,050", odds: "0.00x", thumb: "/assets/win-list/game-4.webp" },
+  { avatar: "/assets/win-list/avatar-5.png", name: "@Jannifer", levelLabel: "Lv.40", levelBackground: "#8d54d8", bet: "360", win: "+ 15,600,000", odds: "0.00x", thumb: "/assets/win-list/game-5.webp" },
+  { avatar: "/assets/win-list/avatar-6.png", name: "@Russell", levelLabel: "Lv.40", levelBackground: "#8d54d8", bet: "5,000", win: "+ 20,100,000", odds: "0.00x", thumb: "/assets/win-list/game-5.webp" },
 ];
 
 const talkingBarMessages: TalkSectionProps[] = [
@@ -86,12 +86,12 @@ const talkingBarSimulatedMessages: TalkSectionProps[] = [
 
 const businessCards = [
   { logo: "/assets/business/logo-cq9.png", name: "CQ9 GAMING" },
-  { logo: "/assets/business/logo-allbet.png", name: "ALLBET" },
+  { logo: "/assets/business/logo-allbet.webp", name: "ALLBET" },
   { logo: "/assets/business/logo-wg.png", name: "WG 真人" },
-  { logo: "/assets/business/logo-dream.png", name: "DREAM GAMING" },
+  { logo: "/assets/business/logo-dream.webp", name: "DREAM GAMING" },
   { logo: "/assets/business/logo-super.png", name: "SUPER 體育" },
   { logo: "/assets/business/logo-sa.png", name: "SA 娛樂城" },
-  { logo: "/assets/business/logo-mt.png", name: "MT 真人" },
+  { logo: "/assets/business/logo-mt.webp", name: "MT 真人" },
   { logo: "/assets/business/logo-ag.png", name: "ASIA GAMING" },
   { logo: "/assets/business/logo-9k.png", name: "9K LOTTORY" },
 ];
@@ -123,13 +123,13 @@ const promotions: (PromotionCardProps & { key: string })[] = [
   {
     key: "usdt",
     size: "Large",
-    image: "/assets/promotions/large-usdt.png",
+    image: "/assets/promotions/large-usdt.webp",
     lines: ["新會員首儲『贈』", "200,000"],
     countdown: { days: "08", hours: "08", minutes: "12", seconds: "32" },
   },
-  { key: "rebate", size: "General", image: "/assets/promotions/rebate.png", lines: ["ＵＳＤＴ返利無上限", "每筆加碼贈 20%"] },
-  { key: "store", size: "General", image: "/assets/promotions/convenience-store.png", lines: ["超商儲值禮", "送 G-CLASS"] },
-  { key: "wheel", size: "General", image: "/assets/promotions/wheel.png", lines: ["天天轉 8,888", "武財神風輪盤"] },
+  { key: "rebate", size: "General", image: "/assets/promotions/rebate.webp", lines: ["ＵＳＤＴ返利無上限", "每筆加碼贈 20%"] },
+  { key: "store", size: "General", image: "/assets/promotions/convenience-store.webp", lines: ["超商儲值禮", "送 G-CLASS"] },
+  { key: "wheel", size: "General", image: "/assets/promotions/wheel.webp", lines: ["天天轉 8,888", "武財神風輪盤"] },
 ];
 
 export default function Home() {
